@@ -1,0 +1,23 @@
+#!/bin/sh
+# G7615AV5 首次启动固化（2026-12-20 修订）
+#   - 网络：不预设任何 WAN / VLAN / PPPoE。仅保留官方 br-lan，
+#     PON（pon0）由用户进系统后自行配置。原先的 pon0.926 VLAN 设备已彻底移除。
+#   - zram: zstd 压缩，256MB（本机 512MB RAM 的一半，官方 init 开机自启）
+# 网络段只做"清理"：删除任何旧的 wan / wan_vlan / pon0.926 残留，确保只留 br-lan。
+# uci-defaults 只在首次启动/升级后执行一次，用户 LuCI 后续改动不覆盖。
+
+# --- 清理旧 WAN/VLAN 残留（pon0.926 设备等），确保网络里只有 br-lan ---
+uci -q delete network.wan_vlan
+uci -q delete network.wan
+uci -q delete network.wan6
+uci -q delete network.wan_vlan6
+
+# --- zram: 官方 zram-swap init 读这两个 system 项；zstd 压缩率优于默认 lzo ---
+uci set system.@system[0].zram_comp_algo='zstd'
+uci set system.@system[0].zram_size_mb='256'
+
+uci commit network
+uci commit system
+
+logger -t g7615av5-init "网络=仅 br-lan（无 WAN/VLAN/PPPoE，pon0.926 已移除）；zram=zstd/256MB"
+exit 0
