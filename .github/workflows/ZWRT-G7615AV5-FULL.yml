@@ -86,14 +86,6 @@ jobs:
             || { echo "ERROR: 上游官方 trace.h 修复缺失，中止编译"; exit 1; }
           echo "OK: 使用 ZWRT 官方 420-linux-7.3-compat.patch 的 strscpy_pad 修复"
 
-      - name: Apply BootWeb unified-UBI support (vhu231 官方现成适配脚本)
-        run: |
-          cd wrt
-          bash "$GITHUB_WORKSPACE/Scripts/apply_bootweb_support.sh" --with-userland .
-          test -x files/usr/sbin/zte-boot \
-            && echo "OK: BootWeb 185MiB 统一 UBI + middle RW + zte-boot 已就位" \
-            || { echo "ERROR: zte-boot 未生成"; exit 1; }
-
       - name: Inject V1 factory defaults (仅 br-lan + zram + 5G 桥接)
         run: |
           mkdir -p wrt/files/etc/uci-defaults
@@ -156,6 +148,16 @@ jobs:
           done
           echo "=== BTF 依赖链确认 ==="
           grep -E "CONFIG_KERNEL_DEBUG_INFO(=|_BTF|_REDUCED)" .config
+
+      - name: Apply BootWeb unified-UBI support (vhu231 官方现成适配脚本)
+        run: |
+          cd wrt
+          # 必须在 make defconfig 之后：脚本的 --with-userland 会 make toolchain/install，
+          # 若无 .config 会误进 menuconfig 并撞上游 feeds 的 Kconfig 递归依赖。
+          bash "$GITHUB_WORKSPACE/Scripts/apply_bootweb_support.sh" --with-userland .
+          test -x files/usr/sbin/zte-boot \
+            && echo "OK: BootWeb 185MiB 统一 UBI + middle RW + zte-boot 已就位" \
+            || { echo "ERROR: zte-boot 未生成"; exit 1; }
 
       - name: Build firmware
         run: |
