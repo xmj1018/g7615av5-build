@@ -41,11 +41,11 @@ jobs:
             python3-pyelftools qemu-utils re2c rsync scons squashfs-tools subversion swig \
             texinfo uglifyjs unzip wget xmlto xxd zlib1g-dev zstd dwarves
 
-      - name: Clone ZWRT upstream (next branch = latest driver, author official)
+      - name: Clone ZWRT upstream (master branch = latest driver, author official)
         run: |
-          git clone --depth=1 --branch next https://github.com/fxfall/ZWRT.git wrt
+          git clone --depth=1 --branch master https://github.com/fxfall/ZWRT.git wrt
           echo "UPSTREAM_COMMIT=$(git -C wrt rev-parse --short HEAD)" >> "$GITHUB_ENV"
-          echo "ZWRT next 上游 commit: $(git -C wrt rev-parse --short HEAD)"
+          echo "ZWRT master 上游 commit: $(git -C wrt rev-parse --short HEAD)"
 
       - name: Update and install upstream feeds
         run: |
@@ -179,8 +179,8 @@ jobs:
           make_latest: true
           gh_token: ${{ secrets.GITHUB_TOKEN }}
           body: |
-            ### ZTE ZXHN G7615AV5 (ZWRT next, Wi-Fi + 硬件加速)
-            - 基于 fxfall/ZWRT **next 分支最新源码**（ImmortalWrt v25.12.1 + Linux 7.3.x，含上游 12-15~12-23 全部稳定性/NPU/加密/PON/WOE/Wi-Fi/硬件桥接修复（含 64bd7612 zx279133 mt76 WOE M0-M6 加固、9ad06d90 MT7915 WOE SER 加固、db4579fb/27a30306 mt76 TX stuck 修复、b7297ab8 桥接 PON 广播回环修复、8e6817ce Wi-Fi/FTTR/IPTV 硬件组播），含 cbfb650a AV5 reset/WPS/WLAN 按键修复、6f8ad196 PON 光模块总开关默认开启），上游 commit ${{ env.UPSTREAM_COMMIT }}
+            ### ZTE ZXHN G7615AV5 (ZWRT master, Wi-Fi + 硬件加速)
+            - 基于 fxfall/ZWRT **master 分支最新源码**（ImmortalWrt v25.12.1 + Linux 7.3.x，含上游 12-15~12-23 全部稳定性/NPU/加密/PON/WOE/Wi-Fi/硬件桥接修复（含 64bd7612 zx279133 mt76 WOE M0-M6 加固、9ad06d90 MT7915 WOE SER 加固、db4579fb/27a30306 mt76 TX stuck 修复、b7297ab8 桥接 PON 广播回环修复、8e6817ce Wi-Fi/FTTR/IPTV 硬件组播），含 cbfb650a AV5 reset/WPS/WLAN 按键修复、6f8ad196 PON 光模块总开关默认开启），上游 commit ${{ env.UPSTREAM_COMMIT }}
             - **原生 ZWRT U-Boot 分区布局**：已彻底移除 BootWeb 统一 UBI / zte-boot 适配脚本，分区保持官方 3M u-boot + 16M kernel + 217M ubi，sysupgrade 直接在线升级
             - **首页并发修复**：iStoreOS quickstart 0.18.0 首页并发 13 个 /cgi-bin/luci/istore/* 接口；已注入 zz-g7615av5-uhttpd-concurrency（官方 UCI max_requests=64 / max_connections=200 / max_requests_per_source=32），杜绝单浏览器 4 槽并发导致的卡片超时
             - **无线+5G 兜底修复**：官方 mac80211.uc 本就写 network='lan' + disabled='0'（干净配置下 WiFi 自动开、自动桥进 br-lan）；保留旧配置升级会导致 ①WiFi 刷完默认全关 ②5G 没进 br-lan 拿不到 DHCP 转圈。已加开机+hotplug 兜底脚本：强制清除所有 disabled=1 并 reload 无线 + 强制把 phy1-ap0 桥进 br-lan（幂等）。**刷机时务必不勾"保留配置"**，让配置重新生成
